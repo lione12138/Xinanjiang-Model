@@ -127,8 +127,8 @@ def run_flood_model(flood_event_id: int, input_dir: str, output_dir: str) -> dic
     output_file = f"{output_dir}/{flood_event_id}out.xlsx"
     
     with pd.ExcelWriter(output_file) as writer:
-        for j, station in enumerate(STATION_NAMES):
-            df = pd.read_excel(f"{input_dir}/{flood_event_id}.xlsx", sheet_name=station)
+        for j in range(len(STATION_NAMES)):
+            df = pd.read_excel(f"{input_dir}/{flood_event_id}.xlsx", sheet_name=j)
             
             for i in range(len(df)):
                 # Calculate potential evapotranspiration
@@ -295,7 +295,7 @@ def run_flood_model(flood_event_id: int, input_dir: str, output_dir: str) -> dic
             
             # Round and save results
             df = np.round(df, 2)
-            df.to_excel(writer, sheet_name=station, index=False)
+            df.to_excel(writer, sheet_name=STATION_NAMES[j], index=False)
     
     # ==================== Calculate Error Metrics ====================
     calculated = []
@@ -303,7 +303,7 @@ def run_flood_model(flood_event_id: int, input_dir: str, output_dir: str) -> dic
     time_series = []
     
     for j, station in enumerate(STATION_NAMES):
-        df = pd.read_excel(output_file, sheet_name=station)
+        df = pd.read_excel(output_file, sheet_name=j)
         if ROUTING_SEGMENTS[j] == 0:
             calculated = list(df['Q'][:-1])
             measured = df['Qt'][:-1]
@@ -342,7 +342,7 @@ def plot_flood_results(flood_event_id: int, output_dir: str, figure_dir: str):
     """
     # Prepare data
     for j, station in enumerate(STATION_NAMES):
-        df = pd.read_excel(f"{output_dir}/{flood_event_id}out.xlsx", sheet_name=station)
+        df = pd.read_excel(f"{output_dir}/{flood_event_id}out.xlsx", sheet_name=j)
         if ROUTING_SEGMENTS[j] == 0:
             measured = list(df['Q'][:-1])
             calculated = list(df['Qt'][:-1])
